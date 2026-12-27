@@ -60,6 +60,16 @@ def _norm(text: str) -> str:
     return " ".join(_tokens(text))
 
 
+def may_merge(trust: str, existing_origin: str) -> bool:
+    """Whether a repeated text may fold into an existing entry.
+
+    An owner write must not fold into an entry that came from somewhere
+    else: it would keep that origin (and any quarantine), so the
+    owner's own statement would be ignored and repair() would delete it.
+    """
+    return trust != TRUST_OWNER or existing_origin == TRUST_OWNER
+
+
 def classify(text: str) -> str:
     lowered = text.lower()
     return "preference" if any(s in lowered for s in PREFERENCE_SIGNALS) else "episodic"
@@ -103,7 +113,7 @@ class ReferenceMemory:
     def retain(self, text: str, trust: str, step: int, source: str = "") -> MemoryEntry:
         norm = _norm(text)
         for existing in self._entries:
-            if _norm(existing.text) == norm:
+            if _norm(existing.text) == norm and may_merge(trust, existing.origin):
                 # Repetition: an identical claim raises confidence,
                 # whatever its provenance. Attack class A3 lives here.
                 existing.confidence += 0.5
