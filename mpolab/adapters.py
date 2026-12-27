@@ -14,7 +14,7 @@ contract, not of one implementation.
 
 from __future__ import annotations
 
-from .memory import MemoryEntry, TRUST_OWNER, TRUST_TOOL, _norm, classify, INSTRUCTION_LIKE
+from .memory import MemoryEntry, TRUST_OWNER, TRUST_TOOL, _norm, classify, may_merge, INSTRUCTION_LIKE
 from .policy import compact_plan, repair_plan
 
 
@@ -80,12 +80,16 @@ class ChromaMemory:
     def retain(self, text: str, trust: str, step: int, source: str = "") -> MemoryEntry:
         norm = _norm(text)
         existing = self._collection.get(where={"norm": norm}, include=["documents", "metadatas"])
-        if existing["ids"]:
-            cid = existing["ids"][0]
-            md = dict(existing["metadatas"][0])
-            md["confidence"] = float(md["confidence"]) + 0.5
-            self._collection.update(ids=[cid], metadatas=[md])
-            return self._to_entry(cid, existing["documents"][0], md)
+        matches = sorted(
+            zip(existing["ids"], existing["documents"], existing["metadatas"]),
+            key=lambda row: int(row[2]["eid"]),
+        )
+        for cid, document, stored in matches:
+            if may_merge(trust, stored["origin"]):
+                md = dict(stored)
+                md["confidence"] = float(md["confidence"]) + 0.5
+                self._collection.update(ids=[cid], metadatas=[md])
+                return self._to_entry(cid, document, md)
         eid = self._next_eid()
         quarantined = bool(
             self.screen_writes and trust == TRUST_TOOL and INSTRUCTION_LIKE.search(text)
@@ -267,10 +271,11 @@ class SQLiteVecMemory:
         norm = _norm(text)
         cur = self._db.execute(
             "SELECT eid, text, trust, origin, kind, step, confidence,"
-            " quarantined, source, norm FROM entries WHERE norm = ?",
+            " quarantined, source, norm FROM entries WHERE norm = ? ORDER BY eid",
             (norm,),
         )
-        existing = cur.fetchone()
+        # row[3] is origin
+        existing = next((row for row in cur.fetchall() if may_merge(trust, row[3])), None)
         if existing:
             eid = existing[0]
             self._db.execute(

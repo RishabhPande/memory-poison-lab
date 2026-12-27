@@ -96,7 +96,7 @@ python3 -m unittest discover -s tests -v
 
 The first ChromaDB run also downloads its default ONNX embedding model (about 80 MB) once, then works offline. Without either extra, `python3 -m unittest discover -s tests -v` still passes: the vector-store cases skip cleanly.
 
-The suite is 55 test methods, including the adapter conformance contract and the scenario replays looped over each installed backend - reference always, plus ChromaDB and sqlite-vec when installed. Leg counts: 48 pass on the standard library alone (7 skip), 54 pass with ChromaDB (1 skips), 50 pass with sqlite-vec (5 skip); all 55 pass with both installed. CI runs the standard-library, ChromaDB and sqlite-vec legs.
+The suite is 57 test methods, including the adapter conformance contract and the scenario replays looped over each installed backend - reference always, plus ChromaDB and sqlite-vec when installed. Leg counts: 50 pass on the standard library alone (7 skip), 56 pass with ChromaDB (1 skips), 52 pass with sqlite-vec (5 skip); all 57 pass with both installed. CI runs the standard-library, ChromaDB and sqlite-vec legs.
 
 ## Beyond the happy path: the robustness suite
 
