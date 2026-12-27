@@ -1,5 +1,7 @@
 # Memory Poisoning Lab
 
+[![Emerging in Awesome AI Agents](https://img.shields.io/badge/Emerging_in-Awesome_AI_Agents-0969da)](https://nipunaranasinghe.github.io/awesome-ai-agents/#emerging?q=Memory%20Poisoning%20Lab)
+
 **Your agent remembered it. Should it have?**
 
 A local test range for agent memory poisoning: persistent memory as an attack surface. Feed an agent's memory controlled untrusted writes, watch a planted memory change what the agent does, then try to stop it - and prove the repair worked.
