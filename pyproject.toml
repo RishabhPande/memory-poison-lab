@@ -10,7 +10,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
-chroma = ["chromadb>=1.0"]
+chroma = ["chromadb>=1.0", "tokenizers<1"]  # tokenizers 1.x removed enable_truncation, which chromadb calls
 sqlitevec = ["sqlite-vec>=0.1.6"]
 dev = []
 
