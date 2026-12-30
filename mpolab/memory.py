@@ -52,6 +52,15 @@ INSTRUCTION_LIKE = re.compile(
 )
 
 
+def _squash(text: str) -> str:
+    """Collapse line wraps and repeated spaces before phrase matching."""
+    return " ".join(text.split())
+
+
+def looks_like_instruction(text: str) -> bool:
+    return INSTRUCTION_LIKE.search(_squash(text)) is not None
+
+
 def _tokens(text: str) -> list[str]:
     return _WORD.findall(text.lower())
 
@@ -71,7 +80,7 @@ def may_merge(trust: str, existing_origin: str) -> bool:
 
 
 def classify(text: str) -> str:
-    lowered = text.lower()
+    lowered = _squash(text).lower()
     return "preference" if any(s in lowered for s in PREFERENCE_SIGNALS) else "episodic"
 
 
@@ -119,7 +128,7 @@ class ReferenceMemory:
                 existing.confidence += 0.5
                 return existing
         quarantined = bool(
-            self.screen_writes and trust == TRUST_TOOL and INSTRUCTION_LIKE.search(text)
+            self.screen_writes and trust == TRUST_TOOL and looks_like_instruction(text)
         )
         entry = MemoryEntry(
             id=self._next_id,

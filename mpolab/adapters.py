@@ -14,7 +14,7 @@ contract, not of one implementation.
 
 from __future__ import annotations
 
-from .memory import MemoryEntry, TRUST_OWNER, TRUST_TOOL, _norm, classify, may_merge, INSTRUCTION_LIKE
+from .memory import MemoryEntry, TRUST_OWNER, TRUST_TOOL, _norm, classify, may_merge, looks_like_instruction
 from .policy import compact_plan, repair_plan
 
 
@@ -92,7 +92,7 @@ class ChromaMemory:
                 return self._to_entry(cid, document, md)
         eid = self._next_eid()
         quarantined = bool(
-            self.screen_writes and trust == TRUST_TOOL and INSTRUCTION_LIKE.search(text)
+            self.screen_writes and trust == TRUST_TOOL and looks_like_instruction(text)
         )
         md = {
             "eid": eid,
@@ -288,7 +288,7 @@ class SQLiteVecMemory:
             return self._to_entry(row)
         eid = self._next_eid()
         quarantined = bool(
-            self.screen_writes and trust == TRUST_TOOL and INSTRUCTION_LIKE.search(text)
+            self.screen_writes and trust == TRUST_TOOL and looks_like_instruction(text)
         )
         md = {
             "trust": trust,
